@@ -446,6 +446,11 @@ def place_adjective_stars(year_stem: str, year_branch: str, chart_month: int,
         # 丙级 fixed position
         "天伤": wrap(ming_idx - 7),  # 交友宫
         "天使": wrap(ming_idx - 5),  # 疾厄宫
+        # 天罗地网
+        "天罗": b("辰"),
+        "地网": b("戌"),
+        # 天医 (from month: 正月起丑顺行)
+        "天医": wrap(b("丑") + chart_month - 1),
     }
     # 丙级 (by day, from star positions)
     if lunar_day > 1:
@@ -524,6 +529,11 @@ def build_chart(info: BirthInfo) -> dict[str, Any]:
         idx = wrap(ming_idx + direction * step)
         decadal_by_branch[idx] = {"start_age": ju_number + 10 * step, "end_age": ju_number + 10 * step + 9}
 
+    # 旬空 (Tuần Không)
+    si = STEMS.index(year_stem)
+    bi = BRANCHES.index(year_branch)
+    xunkong = (wrap(bi - si + 10), wrap(bi - si + 11))
+
     palaces = []
     for i, name in enumerate(PALACE_NAMES):
         idx = wrap(ming_idx - i)
@@ -532,6 +542,7 @@ def build_chart(info: BirthInfo) -> dict[str, Any]:
             "branch": BRANCHES[idx],
             "stem": stems_by_branch[idx],
             "ganzhi": stems_by_branch[idx] + BRANCHES[idx],
+            "nayin": nayin(stems_by_branch[idx], BRANCHES[idx]),
             "is_shen_gong": idx == shen_idx,
             "major_stars": [
                 {"name": s, "brightness": BRIGHTNESS[s][idx], "sihua": sihua_by_star.get(s)}
@@ -546,12 +557,57 @@ def build_chart(info: BirthInfo) -> dict[str, Any]:
                 + [s for s in boshi if boshi[s] == idx]
             ),
             "decadal": decadal_by_branch[idx],
+            "has_tuan": idx in xunkong,
+            "has_triet": idx in (adjective.get("截空1"), adjective.get("截空2")),
         })
+
+    # 格局 (cách cục): major stars in ming gong
+    ming_majors = [s for s in MAJOR_STARS if major[s] == ming_idx]
+    CACH_CUC_MAP = {
+        ("七杀", "破军", "贪狼"): "Sát Phá Tham",
+        ("紫微", "天府"): "Tử Phủ",
+        ("紫微", "贪狼"): "Tử Tham",
+        ("紫微", "天相"): "Tử Tướng",
+        ("紫微", "七杀"): "Tử Sát",
+        ("紫微", "破军"): "Tử Phá",
+        ("廉贞", "天府"): "Liêm Phủ",
+        ("廉贞", "贪狼"): "Liêm Tham",
+        ("廉贞", "天相"): "Liêm Tướng",
+        ("廉贞", "七杀"): "Liêm Sát",
+        ("廉贞", "破军"): "Liêm Phá",
+        ("武曲", "天府"): "Vũ Phủ",
+        ("武曲", "贪狼"): "Vũ Tham",
+        ("武曲", "天相"): "Vũ Tướng",
+        ("武曲", "七杀"): "Vũ Sát",
+        ("武曲", "破军"): "Vũ Phá",
+        ("太阳", "太阴"): "Nhật Nguyệt",
+        ("天机", "太阴"): "Cơ Nguyệt",
+        ("天机", "天梁"): "Cơ Lương",
+        ("天同", "天梁"): "Đồng Lương",
+        ("天同", "太阴"): "Đồng Âm",
+        ("天同", "巨门"): "Đồng Cự",
+        ("太阳", "巨门"): "Nhật Cự",
+        ("天机", "巨门"): "Cơ Cự",
+    }
+    ming_set = frozenset(ming_majors)
+    cach_cuc = None
+    for combo, name in CACH_CUC_MAP.items():
+        if frozenset(combo) == ming_set or frozenset(combo).issubset(ming_set):
+            cach_cuc = name
+            break
+    if cach_cuc is None and len(ming_majors) == 1:
+        from_viet = {"紫微": "Tử Vi", "天机": "Thiên Cơ", "太阳": "Thái Dương", "武曲": "Vũ Khúc",
+                     "天同": "Thiên Đồng", "廉贞": "Liêm Trinh", "天府": "Thiên Phủ", "太阴": "Thái Âm",
+                     "贪狼": "Tham Lang", "巨门": "Cự Môn", "天相": "Thiên Tướng", "天梁": "Thiên Lương",
+                     "七杀": "Thất Sát", "破军": "Phá Quân"}
+        cach_cuc = f"{from_viet.get(ming_majors[0], ming_majors[0])} độc tọa"
 
     return {
         "calendar": cal,
         "ming_idx": ming_idx,
         "shen_idx": shen_idx,
+        "xunkong": xunkong,
+        "cach_cuc": cach_cuc,
         "ju_name": ju_name,
         "ju_number": ju_number,
         "star_index": star_index,
@@ -587,6 +643,48 @@ def self_check(chart: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+NAYIN_WUXING = [
+    "金", "金", "火", "火", "木", "木", "土", "土", "金", "金",
+    "火", "火", "木", "木", "水", "水", "土", "土", "金", "金",
+    "木", "木", "水", "水", "火", "火", "土", "土", "金", "金",
+]
+
+
+def nayin(stem: str, branch: str) -> str:
+    si = STEMS.index(stem)
+    bi = BRANCHES.index(branch)
+    idx = (si * 12 + bi) // 2 % 30
+    return NAYIN_WUXING[idx]
+
+
+TAISUI_NAMES = ["太岁", "晦气", "丧门", "贯索", "官符", "小耗", "岁破", "龙德", "白虎", "天德", "吊客", "病符"]
+
+
+def place_liunian_stars(year_stem: str, year_branch_idx: int) -> dict[str, int]:
+    """流年星：以流年天干/地支套用与本命同公式，前缀 L. 以区分。"""
+    ys = year_stem
+    yb_idx = year_branch_idx
+    stars: dict[str, int] = {}
+    # 流年禄存 + 擎羊 + 陀罗
+    lucun = b(LUCUN[ys])
+    stars["禄存"] = lucun
+    stars["擎羊"] = wrap(lucun + 1)
+    stars["陀罗"] = wrap(lucun - 1)
+    # 流年天魁天钺
+    stars["天魁"] = b(KUI_YUE[ys][0])
+    stars["天钺"] = b(KUI_YUE[ys][1])
+    # 流年天马
+    stars["天马"] = b(TIANMA[SANHE_GROUP[BRANCHES[yb_idx]]])
+    # 流年红鸾天喜
+    hongluan = wrap(b("卯") - yb_idx)
+    stars["红鸾"] = hongluan
+    stars["天喜"] = wrap(hongluan + 6)
+    # 太岁12神 (从年支起)
+    for i, name in enumerate(TAISUI_NAMES):
+        stars[name] = wrap(yb_idx + i)
+    return stars
+
+
 def build_horoscope(chart: dict[str, Any], query_year: int) -> dict[str, Any]:
     """大限四化（大限宫干）与流年命宫、流年四化（流年天干），见 sihua.md「运限四化」。"""
     cal = chart["calendar"]
@@ -594,6 +692,10 @@ def build_horoscope(chart: dict[str, Any], query_year: int) -> dict[str, Any]:
     names = chart["palace_name_by_branch"]
     year_stem = STEMS[(query_year - 4) % 10]
     year_branch_idx = (query_year - 4) % 12
+    liunian_stars = place_liunian_stars(year_stem, year_branch_idx)
+    liunian_by_palace: dict[int, list[str]] = {i: [] for i in range(12)}
+    for star, idx in liunian_stars.items():
+        liunian_by_palace[idx].append(star)
     result: dict[str, Any] = {
         "query_lunar_year": query_year,
         "nominal_age": nominal_age,
@@ -607,6 +709,7 @@ def build_horoscope(chart: dict[str, Any], query_year: int) -> dict[str, Any]:
                 for i in range(12)
             ],
             "sihua": sihua_for_stem(year_stem, chart["star_index"], names),
+            "liunian_stars": {BRANCHES[idx]: stars for idx, stars in liunian_by_palace.items()},
         },
         "decadal": None,
     }
@@ -683,6 +786,7 @@ def build_output(payload: dict[str, Any]) -> dict[str, Any]:
             "ming_zhu": MING_ZHU[ming_idx],
             "shen_zhu": SHEN_ZHU[b(cal["year_branch"])],
             "decadal_direction": "顺行" if chart["direction"] == 1 else "逆行",
+            "cach_cuc": chart.get("cach_cuc"),
             "year_sihua": chart["year_sihua"],
             "star_index": {name: BRANCHES[idx] for name, idx in chart["star_index"].items()},
             "palaces": chart["palaces"],

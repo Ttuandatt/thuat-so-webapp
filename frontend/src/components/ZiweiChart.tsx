@@ -33,6 +33,10 @@ const STAR_WUXING: Record<string, string> = {
   衰: "土", 病: "土", 死: "金", 墓: "土", 绝: "金", 胎: "火", 养: "土",
   博士: "土", 力士: "火", 青龙: "木", 小耗: "火", 将军: "金", 奏书: "金",
   飞廉: "火", 喜神: "火", 病符: "土", 大耗: "火", 伏兵: "金", 官府: "土",
+  天罗: "火", 地网: "火", 天医: "土",
+  // Thái Tuế 12 thần
+  太岁: "火", 晦气: "火", 丧门: "火", 贯索: "火", 官符: "火", 岁破: "火",
+  龙德: "土", 白虎: "金", 天德: "火", 吊客: "火",
 };
 
 interface Star {
@@ -46,14 +50,18 @@ interface Palace {
   branch: string;
   stem: string;
   ganzhi: string;
+  nayin?: string;
   is_shen_gong: boolean;
   major_stars: Star[];
   minor_stars: Star[];
   adjective_stars: string[];
   decadal: { start_age: number; end_age: number };
+  has_tuan?: boolean;
+  has_triet?: boolean;
 }
 
 interface ZiweiData {
+  _name?: string;
   normalized_input: { gender: string; civil_solar_datetime: string; calendar_type: string };
   calendar: {
     lunar_text: string; year_ganzhi: string; hour_branch: string;
@@ -65,6 +73,7 @@ interface ZiweiData {
     wuxing_ju: { name: string; number: number };
     ming_zhu: string; shen_zhu: string;
     decadal_direction: string;
+    cach_cuc?: string | null;
     year_sihua: { type: string; star: string; branch: string; palace: string }[];
     palaces: Palace[];
     self_check: Record<string, unknown>;
@@ -74,6 +83,7 @@ interface ZiweiData {
     yearly: {
       ganzhi: string; ming_branch: string; ming_on_natal_palace: string;
       sihua: { type: string; star: string; branch: string; palace: string }[];
+      liunian_stars?: Record<string, string[]>;
     };
     decadal: {
       ganzhi: string; natal_palace: string; start_age: number; end_age: number;
@@ -121,8 +131,9 @@ function StarLine({ star, isMajor = false }: { star: Star; isMajor?: boolean }) 
   );
 }
 
-function PalaceCell({ palace, isMing, isShen, isCurrentDecadal }: {
+function PalaceCell({ palace, isMing, isShen, isCurrentDecadal, liunianStars }: {
   palace: Palace; isMing: boolean; isShen: boolean; isCurrentDecadal: boolean;
+  liunianStars?: string[];
 }) {
   const palaceName = PALACE_VIET[palace.name] || palace.name;
   const stemV = STEM_VIET[palace.stem] || palace.stem;
@@ -141,6 +152,9 @@ function PalaceCell({ palace, isMing, isShen, isCurrentDecadal }: {
       <div className="flex items-start justify-between mb-1">
         <span className="text-[9px] font-mono" style={{ color: "var(--text-muted)" }}>
           {stemV[0]}.{branchV}
+          {palace.nayin && (
+            <span style={{ color: WUXING_COLORS[palace.nayin] || "var(--text-muted)" }}> {palace.nayin === "金" ? "Kim" : palace.nayin === "木" ? "Mộc" : palace.nayin === "水" ? "Thủy" : palace.nayin === "火" ? "Hỏa" : "Thổ"}</span>
+          )}
         </span>
         <span className="text-[10px] font-semibold text-center flex-1" style={{
           color: isMing ? "var(--accent-red)" : "var(--accent-gold)",
@@ -179,6 +193,17 @@ function PalaceCell({ palace, isMing, isShen, isCurrentDecadal }: {
             ))}
           </div>
         )}
+
+        {/* Lưu niên stars */}
+        {liunianStars && liunianStars.length > 0 && (
+          <div className="flex flex-wrap gap-x-1.5 mt-0.5 pt-0.5" style={{ borderTop: "1px dashed var(--border-color)" }}>
+            {liunianStars.map((s) => (
+              <span key={s} className="text-[9px] italic" style={{ color: "var(--accent-gold)" }}>
+                L.{STAR_VIET[s] || s}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Bottom: Đại Vận info */}
@@ -194,6 +219,18 @@ function PalaceCell({ palace, isMing, isShen, isCurrentDecadal }: {
           MỆNH
         </div>
       )}
+
+      {/* Tuần/Triệt markers */}
+      {(palace.has_tuan || palace.has_triet) && (
+        <div className="absolute bottom-0 left-0 flex gap-0.5">
+          {palace.has_tuan && (
+            <span className="text-[7px] font-bold px-0.5" style={{ background: "#4a3d32", color: "var(--star-thuy)" }}>Tuần</span>
+          )}
+          {palace.has_triet && (
+            <span className="text-[7px] font-bold px-0.5" style={{ background: "#4a3d32", color: "var(--star-hoa)" }}>Triệt</span>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -207,6 +244,8 @@ export default function ZiweiChart({ data }: { data: ZiweiData }) {
     ? chart.palaces.find((p) => p.name === horoscope.decadal!.natal_palace)?.branch
     : null;
 
+  const liunianByBranch = horoscope?.yearly?.liunian_stars || {};
+
   const renderCell = (branch: string) => {
     const palace = palaceByBranch[branch];
     if (!palace) return <div className="border" style={{ borderColor: "var(--border-color)", background: "var(--bg-cell)" }} />;
@@ -216,6 +255,7 @@ export default function ZiweiChart({ data }: { data: ZiweiData }) {
         isMing={branch === chart.ming_gong.branch}
         isShen={palace.is_shen_gong}
         isCurrentDecadal={branch === currentDecadalBranch}
+        liunianStars={liunianByBranch[branch]}
       />
     );
   };
@@ -242,6 +282,9 @@ export default function ZiweiChart({ data }: { data: ZiweiData }) {
             <div className="text-2xl font-bold tracking-wider">
               Tử Vi <span style={{ color: "var(--accent-red)" }}>Đẩu Số</span>
             </div>
+            {data._name && (
+              <div className="text-sm font-semibold" style={{ color: "var(--accent-gold)" }}>{data._name}</div>
+            )}
 
             <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs text-left"
               style={{ color: "var(--text-secondary)" }}>
@@ -271,6 +314,11 @@ export default function ZiweiChart({ data }: { data: ZiweiData }) {
 
               <span style={{ color: "var(--text-muted)" }}>Thân cư:</span>
               <span>{PALACE_VIET[chart.shen_gong.palace] || chart.shen_gong.palace}</span>
+
+              {chart.cach_cuc && (<>
+                <span style={{ color: "var(--text-muted)" }}>Cách cục:</span>
+                <span style={{ color: "var(--accent-gold)" }}>{chart.cach_cuc}</span>
+              </>)}
             </div>
 
             {/* Năm xem info */}
@@ -312,6 +360,17 @@ export default function ZiweiChart({ data }: { data: ZiweiData }) {
         {renderCell("丑")}
         {renderCell("子")}
         {renderCell("亥")}
+      </div>
+
+      {/* Legend */}
+      <div className="flex flex-wrap gap-4 text-[10px] px-2" style={{ color: "var(--text-muted)" }}>
+        <span>Ngũ hành:</span>
+        {[["Kim", "var(--star-kim)"], ["Mộc", "var(--star-moc)"], ["Thủy", "var(--star-thuy)"], ["Hỏa", "var(--star-hoa)"], ["Thổ", "var(--star-tho)"]].map(([n, c]) => (
+          <span key={n} style={{ color: c as string }}>■ {n}</span>
+        ))}
+        <span className="ml-2">| <b>+Tên</b> = Chính tinh</span>
+        <span>| <i style={{ color: "var(--accent-gold)" }}>L.Tên</i> = Lưu niên</span>
+        <span>| <span style={{ color: "var(--star-thuy)" }}>Tuần</span> <span style={{ color: "var(--star-hoa)" }}>Triệt</span></span>
       </div>
 
       {/* Lưu niên Tứ Hóa */}

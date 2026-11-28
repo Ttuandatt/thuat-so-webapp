@@ -38,6 +38,12 @@ export const STAR_VIET: Record<string, string> = {
   博士: "Bác Sĩ", 力士: "Lực Sĩ", 青龙: "Thanh Long", 小耗: "Tiểu Hao",
   将军: "Tướng Quân", 奏书: "Tấu Thư", 飞廉: "Phi Liêm BS", 喜神: "Hỷ Thần",
   病符: "Bệnh Phù", 大耗: "Đại Hao", 伏兵: "Phục Binh", 官府: "Quan Phủ",
+  // Thiên La Địa Võng + Thiên Y
+  天罗: "Thiên La", 地网: "Địa Võng", 天医: "Thiên Y",
+  // Thái Tuế 12 thần (lưu niên)
+  太岁: "Thái Tuế", 晦气: "Hối Khí", 丧门: "Tang Môn", 贯索: "Quán Sách",
+  官符: "Quan Phù", 岁破: "Tuế Phá", 龙德: "Long Đức", 白虎: "Bạch Hổ",
+  天德: "Thiên Đức", 吊客: "Điếu Khách",
 };
 
 export const PALACE_VIET: Record<string, string> = {

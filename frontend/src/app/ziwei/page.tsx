@@ -1,37 +1,77 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { fetchZiweiChart } from "@/lib/api";
 import ZiweiChart from "@/components/ZiweiChart";
 
+function parseParams() {
+  if (typeof window === "undefined") return null;
+  const sp = new URLSearchParams(window.location.search);
+  if (!sp.get("year")) return null;
+  return {
+    name: sp.get("name") || "",
+    year: +(sp.get("year") || 2004),
+    month: +(sp.get("month") || 9),
+    day: +(sp.get("day") || 11),
+    hour: +(sp.get("hour") || 3),
+    minute: +(sp.get("minute") || 15),
+    calendar_type: (sp.get("cal") || "solar") as "solar" | "lunar",
+    gender: (sp.get("gender") || "male") as "male" | "female",
+    query_year: +(sp.get("qy") || new Date().getFullYear()),
+  };
+}
+
+const DEFAULTS = {
+  name: "", year: 2004, month: 9, day: 11, hour: 3, minute: 15,
+  calendar_type: "solar" as const, gender: "male" as const, query_year: 2026,
+};
+
 export default function ZiweiPage() {
-  const [form, setForm] = useState({
-    year: 2004,
-    month: 9,
-    day: 11,
-    hour: 3,
-    minute: 15,
-    calendar_type: "solar" as "solar" | "lunar",
-    gender: "male" as "male" | "female",
-    query_year: 2026,
-  });
+  const [form, setForm] = useState(DEFAULTS);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [chartData, setChartData] = useState<any>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  // Auto-submit if URL has params
+  useEffect(() => {
+    const fromUrl = parseParams();
+    if (fromUrl) {
+      setForm(fromUrl);
+      handleSubmitDirect(fromUrl);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function handleSubmitDirect(f: typeof form) {
     setLoading(true);
     setError("");
     try {
-      const data = await fetchZiweiChart(form);
+      const data = await fetchZiweiChart(f);
+      if (f.name) data._name = f.name;
       setChartData(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Lỗi không xác định");
     } finally {
       setLoading(false);
     }
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    // Update URL params
+    const params = new URLSearchParams();
+    if (form.name) params.set("name", form.name);
+    params.set("year", String(form.year));
+    params.set("month", String(form.month));
+    params.set("day", String(form.day));
+    params.set("hour", String(form.hour));
+    params.set("minute", String(form.minute));
+    params.set("cal", form.calendar_type);
+    params.set("gender", form.gender);
+    params.set("qy", String(form.query_year));
+    window.history.replaceState(null, "", `?${params.toString()}`);
+    await handleSubmitDirect(form);
   };
 
   const inputClass =
@@ -54,6 +94,13 @@ export default function ZiweiPage() {
         style={{ background: "var(--bg-card)", borderColor: "var(--border-color)" }}
       >
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
+          <div>
+            <label className="block text-xs mb-1" style={{ color: "var(--text-muted)" }}>Họ tên</label>
+            <input type="text" value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              placeholder="Tùy chọn"
+              className={inputClass} style={inputStyle} />
+          </div>
           <div>
             <label className="block text-xs mb-1" style={{ color: "var(--text-muted)" }}>Ngày</label>
             <input type="number" min={1} max={31} value={form.day}
@@ -134,13 +181,13 @@ export default function ZiweiPage() {
               onChange={(e) => setForm({ ...form, query_year: +e.target.value })}
               className={inputClass} style={inputStyle} />
           </div>
-          <div className="flex items-end">
-            <button type="submit" disabled={loading}
-              className="w-full px-4 py-2 rounded-lg text-sm font-medium text-white transition-colors disabled:opacity-50"
-              style={{ background: "var(--accent-red)" }}>
-              {loading ? "Đang tính..." : "Lập lá số"}
-            </button>
-          </div>
+        </div>
+        <div className="mt-3 flex justify-end">
+          <button type="submit" disabled={loading}
+            className="px-6 py-2 rounded-lg text-sm font-medium text-white transition-colors disabled:opacity-50"
+            style={{ background: "var(--accent-red)" }}>
+            {loading ? "Đang tính..." : "Lập lá số"}
+          </button>
         </div>
         {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
       </form>
