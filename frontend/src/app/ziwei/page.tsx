@@ -35,122 +35,116 @@ export default function ZiweiPage() {
   };
 
   const inputClass =
-    "w-full px-3 py-2 border border-stone-300 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent";
+    "w-full px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-700/50 border transition-colors"
+  const inputStyle = {
+    background: "var(--bg-cell)",
+    borderColor: "var(--border-color)",
+    color: "var(--text-primary)",
+  };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6">
-      <h1 className="text-2xl font-bold mb-4">
-        <span className="text-purple-600">Tử Vi</span> Đẩu Số
+    <div className="max-w-7xl mx-auto px-3 py-4">
+      <h1 className="text-xl font-bold mb-3">
+        Lập lá số <span style={{ color: "var(--accent-red)" }}>tử vi</span>
       </h1>
 
-      {/* Input Form */}
       <form
         onSubmit={handleSubmit}
-        className="bg-white border border-stone-200 rounded-xl p-4 mb-6 shadow-sm"
+        className="rounded-xl border p-4 mb-4"
+        style={{ background: "var(--bg-card)", borderColor: "var(--border-color)" }}
       >
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
           <div>
-            <label className="block text-xs text-stone-500 mb-1">Năm</label>
-            <input
-              type="number"
-              value={form.year}
-              onChange={(e) => setForm({ ...form, year: +e.target.value })}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className="block text-xs text-stone-500 mb-1">Tháng</label>
-            <input
-              type="number"
-              min={1}
-              max={12}
-              value={form.month}
-              onChange={(e) => setForm({ ...form, month: +e.target.value })}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className="block text-xs text-stone-500 mb-1">Ngày</label>
-            <input
-              type="number"
-              min={1}
-              max={31}
-              value={form.day}
+            <label className="block text-xs mb-1" style={{ color: "var(--text-muted)" }}>Ngày</label>
+            <input type="number" min={1} max={31} value={form.day}
               onChange={(e) => setForm({ ...form, day: +e.target.value })}
-              className={inputClass}
-            />
+              className={inputClass} style={inputStyle} />
           </div>
           <div>
-            <label className="block text-xs text-stone-500 mb-1">Giờ</label>
-            <input
-              type="number"
-              min={0}
-              max={23}
-              value={form.hour}
-              onChange={(e) => setForm({ ...form, hour: +e.target.value })}
-              className={inputClass}
-            />
+            <label className="block text-xs mb-1" style={{ color: "var(--text-muted)" }}>Tháng</label>
+            <input type="number" min={1} max={12} value={form.month}
+              onChange={(e) => setForm({ ...form, month: +e.target.value })}
+              className={inputClass} style={inputStyle} />
           </div>
           <div>
-            <label className="block text-xs text-stone-500 mb-1">Phút</label>
-            <input
-              type="number"
-              min={0}
-              max={59}
-              value={form.minute}
-              onChange={(e) => setForm({ ...form, minute: +e.target.value })}
-              className={inputClass}
-            />
+            <label className="block text-xs mb-1" style={{ color: "var(--text-muted)" }}>Năm</label>
+            <input type="number" value={form.year}
+              onChange={(e) => setForm({ ...form, year: +e.target.value })}
+              className={inputClass} style={inputStyle} />
           </div>
           <div>
-            <label className="block text-xs text-stone-500 mb-1">Lịch</label>
-            <select
-              value={form.calendar_type}
-              onChange={(e) =>
-                setForm({ ...form, calendar_type: e.target.value as "solar" | "lunar" })
-              }
-              className={inputClass}
-            >
-              <option value="solar">Dương lịch</option>
-              <option value="lunar">Âm lịch</option>
-            </select>
+            <label className="block text-xs mb-1" style={{ color: "var(--text-muted)" }}>Giờ sinh</label>
+            <input type="text" value={`${String(form.hour).padStart(2, "0")}:${String(form.minute).padStart(2, "0")}`}
+              onChange={(e) => {
+                const [h, m] = e.target.value.split(":").map(Number);
+                if (!isNaN(h)) setForm({ ...form, hour: h, minute: isNaN(m) ? 0 : m });
+              }}
+              placeholder="HH:MM"
+              className={inputClass} style={inputStyle} />
           </div>
           <div>
-            <label className="block text-xs text-stone-500 mb-1">Giới tính</label>
-            <select
-              value={form.gender}
-              onChange={(e) =>
-                setForm({ ...form, gender: e.target.value as "male" | "female" })
-              }
-              className={inputClass}
-            >
-              <option value="male">Nam</option>
-              <option value="female">Nữ</option>
-            </select>
+            <label className="block text-xs mb-1" style={{ color: "var(--text-muted)" }}>Lịch</label>
+            <div className="flex rounded-lg overflow-hidden border" style={{ borderColor: "var(--border-color)" }}>
+              <button type="button"
+                onClick={() => setForm({ ...form, calendar_type: "solar" })}
+                className="flex-1 px-3 py-2 text-xs font-medium transition-colors"
+                style={{
+                  background: form.calendar_type === "solar" ? "var(--accent-red)" : "var(--bg-cell)",
+                  color: form.calendar_type === "solar" ? "#fff" : "var(--text-secondary)",
+                }}>
+                Dương
+              </button>
+              <button type="button"
+                onClick={() => setForm({ ...form, calendar_type: "lunar" })}
+                className="flex-1 px-3 py-2 text-xs font-medium transition-colors"
+                style={{
+                  background: form.calendar_type === "lunar" ? "var(--accent-red)" : "var(--bg-cell)",
+                  color: form.calendar_type === "lunar" ? "#fff" : "var(--text-secondary)",
+                }}>
+                Âm
+              </button>
+            </div>
           </div>
           <div>
-            <label className="block text-xs text-stone-500 mb-1">Lưu niên</label>
-            <input
-              type="number"
-              value={form.query_year}
+            <label className="block text-xs mb-1" style={{ color: "var(--text-muted)" }}>Giới tính</label>
+            <div className="flex rounded-lg overflow-hidden border" style={{ borderColor: "var(--border-color)" }}>
+              <button type="button"
+                onClick={() => setForm({ ...form, gender: "male" })}
+                className="flex-1 px-3 py-2 text-xs font-medium transition-colors"
+                style={{
+                  background: form.gender === "male" ? "var(--accent-red)" : "var(--bg-cell)",
+                  color: form.gender === "male" ? "#fff" : "var(--text-secondary)",
+                }}>
+                Nam
+              </button>
+              <button type="button"
+                onClick={() => setForm({ ...form, gender: "female" })}
+                className="flex-1 px-3 py-2 text-xs font-medium transition-colors"
+                style={{
+                  background: form.gender === "female" ? "var(--accent-red)" : "var(--bg-cell)",
+                  color: form.gender === "female" ? "#fff" : "var(--text-secondary)",
+                }}>
+                Nữ
+              </button>
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs mb-1" style={{ color: "var(--text-muted)" }}>Năm xem</label>
+            <input type="number" value={form.query_year}
               onChange={(e) => setForm({ ...form, query_year: +e.target.value })}
-              className={inputClass}
-            />
+              className={inputClass} style={inputStyle} />
+          </div>
+          <div className="flex items-end">
+            <button type="submit" disabled={loading}
+              className="w-full px-4 py-2 rounded-lg text-sm font-medium text-white transition-colors disabled:opacity-50"
+              style={{ background: "var(--accent-red)" }}>
+              {loading ? "Đang tính..." : "Lập lá số"}
+            </button>
           </div>
         </div>
-        <div className="mt-4 flex items-center gap-3">
-          <button
-            type="submit"
-            disabled={loading}
-            className="px-6 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 disabled:opacity-50 transition-colors"
-          >
-            {loading ? "Đang tính..." : "Lập lá số"}
-          </button>
-          {error && <span className="text-red-500 text-sm">{error}</span>}
-        </div>
+        {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
       </form>
 
-      {/* Chart Display */}
       {chartData && <ZiweiChart data={chartData} />}
     </div>
   );

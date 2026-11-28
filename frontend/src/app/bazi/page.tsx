@@ -3,16 +3,21 @@
 export default function BaziPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-16 text-center">
-      <div className="text-6xl mb-6">🚧</div>
+      <div className="text-5xl mb-6 opacity-30">八字</div>
       <h1 className="text-2xl font-bold mb-3">
-        <span className="text-amber-600">八字</span> · Bát Tự
+        Bát Tự <span style={{ color: "var(--accent-red)" }}>Tứ Trụ</span>
       </h1>
-      <p className="text-stone-500 mb-6">
-        Tính năng Bát Tự (Tứ Trụ) đang được phát triển.
+      <p className="text-sm mb-6" style={{ color: "var(--text-muted)" }}>
+        Tính năng Bát Tự đang được phát triển.
         <br />
         Sẽ bao gồm: tứ trụ, thập thần, đại vận, lưu niên, ngũ hành.
       </p>
-      <div className="inline-block bg-amber-50 border border-amber-200 rounded-lg px-6 py-3 text-sm text-amber-700">
+      <div className="inline-block rounded-lg px-6 py-3 text-sm border"
+        style={{
+          background: "var(--bg-card)",
+          borderColor: "var(--border-color)",
+          color: "var(--accent-gold)",
+        }}>
         Sắp ra mắt
       </div>
     </div>

@@ -7,6 +7,30 @@ export const metadata: Metadata = {
   description: "Tử Vi Đẩu Số · Kỳ Môn Độn Giáp · Bát Tự",
 };
 
+function BottomNav() {
+  const tabs = [
+    { href: "/ziwei", label: "Tử Vi", icon: "紫" },
+    { href: "/bazi", label: "Bát Tự", icon: "八" },
+    { href: "/qimen", label: "Kỳ Môn", icon: "奇" },
+  ];
+
+  return (
+    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t"
+      style={{ background: "var(--bg-secondary)", borderColor: "var(--border-color)" }}>
+      <div className="max-w-lg mx-auto flex justify-around items-center h-14">
+        {tabs.map((t) => (
+          <Link key={t.href} href={t.href}
+            className="flex flex-col items-center gap-0.5 px-4 py-1 text-xs transition-colors hover:text-amber-400"
+            style={{ color: "var(--text-secondary)" }}>
+            <span className="text-lg">{t.icon}</span>
+            <span>{t.label}</span>
+          </Link>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
 export default function RootLayout({
   children,
 }: {
@@ -14,29 +38,29 @@ export default function RootLayout({
 }) {
   return (
     <html lang="vi">
-      <body className="min-h-screen bg-stone-50 text-stone-900">
-        <nav className="bg-stone-800 text-stone-100 shadow-md">
-          <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-8">
-            <Link href="/" className="text-xl font-bold tracking-wide">
-              <span className="text-amber-400">術</span>數
+      <body className="min-h-screen">
+        {/* Top header */}
+        <header className="sticky top-0 z-40 border-b backdrop-blur-sm"
+          style={{ background: "var(--bg-secondary)", borderColor: "var(--border-color)" }}>
+          <div className="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between">
+            <Link href="/" className="flex items-center gap-2">
+              <span className="text-xl font-bold tracking-wide"
+                style={{ color: "var(--text-primary)" }}>
+                Thuật <span style={{ color: "var(--accent-red)" }}>Số</span>
+              </span>
             </Link>
-            <div className="flex gap-6 text-sm">
-              <Link href="/ziwei" className="hover:text-amber-300 transition-colors">
-                Tử Vi Đẩu Số
-              </Link>
-              <Link href="/qimen" className="hover:text-amber-300 transition-colors">
-                Kỳ Môn Độn Giáp
-              </Link>
-              <Link href="/bazi" className="hover:text-amber-300 transition-colors">
-                Bát Tự
-              </Link>
+            <div className="hidden md:flex gap-6 text-sm"
+              style={{ color: "var(--text-secondary)" }}>
+              <Link href="/ziwei" className="hover:text-amber-400 transition-colors">Tử Vi</Link>
+              <Link href="/bazi" className="hover:text-amber-400 transition-colors">Bát Tự</Link>
+              <Link href="/qimen" className="hover:text-amber-400 transition-colors">Kỳ Môn</Link>
             </div>
           </div>
-        </nav>
-        <main className="flex-1">{children}</main>
-        <footer className="bg-stone-800 text-stone-400 text-center py-4 text-xs mt-8">
-          Thuật Số &mdash; Công cụ hỗ trợ nghiên cứu thuật số phương Đông
-        </footer>
+        </header>
+
+        <main className="pb-16">{children}</main>
+
+        <BottomNav />
       </body>
     </html>
   );
