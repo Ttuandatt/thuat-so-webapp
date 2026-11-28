@@ -11,9 +11,33 @@ export const STAR_VIET: Record<string, string> = {
   天魁: "Thiên Khôi", 天钺: "Thiên Việt", 禄存: "Lộc Tồn",
   擎羊: "Kình Dương", 陀罗: "Đà La", 火星: "Hỏa Tinh", 铃星: "Linh Tinh",
   地空: "Địa Không", 地劫: "Địa Kiếp", 天马: "Thiên Mã",
-  // Ất cấp tinh
+  // Ất cấp tinh (tháng)
   天刑: "Thiên Hình", 天姚: "Thiên Diêu",
+  天巫: "Thiên Vu", 天月: "Thiên Nguyệt", 阴煞: "Âm Sát", 解神: "Giải Thần",
+  // Ất cấp tinh (năm chi)
   红鸾: "Hồng Loan", 天喜: "Thiên Hỷ", 天哭: "Thiên Khốc", 天虚: "Thiên Hư",
+  龙池: "Long Trì", 凤阁: "Phượng Các", 天空: "Thiên Không",
+  孤辰: "Cô Thần", 寡宿: "Quả Tú",
+  蜚廉: "Phi Liêm", 破碎: "Phá Toái", 华盖: "Hoa Cái", 咸池: "Hàm Trì",
+  // Ất cấp tinh (năm can)
+  天官: "Thiên Quan", 天福: "Thiên Phúc", 天厨: "Thiên Trù",
+  //截空
+  截空1: "Triệt 1", 截空2: "Triệt 2",
+  // Ất cấp tinh (giờ)
+  台辅: "Thai Phụ", 封诰: "Phong Cáo",
+  // Ất cấp tinh (mệnh/thân)
+  天才: "Thiên Tài", 天寿: "Thiên Thọ",
+  // Bính cấp tinh
+  天伤: "Thiên Thương", 天使: "Thiên Sứ",
+  三台: "Tam Thai", 八座: "Bát Tọa", 恩光: "Ân Quang", 天贵: "Thiên Quý",
+  // Trường Sinh 12 thần
+  长生: "Trường Sinh", 沐浴: "Mộc Dục", 冠带: "Quan Đới", 临官: "Lâm Quan",
+  帝旺: "Đế Vượng", 衰: "Suy", 病: "Bệnh", 死: "Tử", 墓: "Mộ",
+  绝: "Tuyệt", 胎: "Thai", 养: "Dưỡng",
+  // Bác Sĩ 12 thần
+  博士: "Bác Sĩ", 力士: "Lực Sĩ", 青龙: "Thanh Long", 小耗: "Tiểu Hao",
+  将军: "Tướng Quân", 奏书: "Tấu Thư", 飞廉: "Phi Liêm BS", 喜神: "Hỷ Thần",
+  病符: "Bệnh Phù", 大耗: "Đại Hao", 伏兵: "Phục Binh", 官府: "Quan Phủ",
 };
 
 export const PALACE_VIET: Record<string, string> = {

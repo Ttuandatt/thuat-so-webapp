@@ -353,18 +353,123 @@ def place_minor_stars(year_stem: str, year_branch: str, chart_month: int, hour_i
     }
 
 
-def place_adjective_stars(year_branch: str, chart_month: int) -> dict[str, int]:
-    """calculation.md §9 已给出完整规则的乙级星（孤辰、寡宿文档未给表，暂不安）。"""
+TIANGUAN = {"甲": "未", "乙": "辰", "丙": "巳", "丁": "寅", "戊": "卯", "己": "酉", "庚": "亥", "辛": "酉", "壬": "戌", "癸": "午"}
+TIANFU_STAR = {"甲": "酉", "乙": "申", "丙": "子", "丁": "亥", "戊": "卯", "己": "寅", "庚": "午", "辛": "巳", "壬": "午", "癸": "巳"}
+TIANCHU = {"甲": "巳", "乙": "午", "丙": "子", "丁": "巳", "戊": "午", "己": "申", "庚": "寅", "辛": "午", "壬": "酉", "癸": "亥"}
+
+CHANGSHENG_START = {2: "申", 3: "亥", 4: "巳", 5: "申", 6: "寅"}
+CHANGSHENG_NAMES = ["长生", "沐浴", "冠带", "临官", "帝旺", "衰", "病", "死", "墓", "绝", "胎", "养"]
+
+BOSHI_NAMES = ["博士", "力士", "青龙", "小耗", "将军", "奏书", "飞廉", "喜神", "病符", "大耗", "伏兵", "官府"]
+
+GUCHEN_GUSHU = {
+    "寅": ("巳", "丑"), "卯": ("巳", "丑"), "辰": ("巳", "丑"),
+    "巳": ("申", "辰"), "午": ("申", "辰"), "未": ("申", "辰"),
+    "申": ("亥", "未"), "酉": ("亥", "未"), "戌": ("亥", "未"),
+    "亥": ("寅", "戌"), "子": ("寅", "戌"), "丑": ("寅", "戌"),
+}
+
+FEILIAN = {"子": "申", "丑": "酉", "寅": "戌", "卯": "巳", "辰": "午", "巳": "未",
+           "午": "寅", "未": "卯", "申": "辰", "酉": "亥", "戌": "子", "亥": "丑"}
+POSUI = {"子": "巳", "午": "巳", "卯": "巳", "酉": "巳",
+         "寅": "酉", "申": "酉", "巳": "酉", "亥": "酉",
+         "辰": "丑", "戌": "丑", "丑": "丑", "未": "丑"}
+HUAGAI = {"子": "辰", "辰": "辰", "申": "辰",
+          "丑": "丑", "巳": "丑", "酉": "丑",
+          "寅": "戌", "午": "戌", "戌": "戌",
+          "卯": "未", "未": "未", "亥": "未"}
+XIANCHI = {"子": "酉", "辰": "酉", "申": "酉",
+           "丑": "午", "巳": "午", "酉": "午",
+           "寅": "卯", "午": "卯", "戌": "卯",
+           "卯": "子", "未": "子", "亥": "子"}
+
+JIEKONG = {"甲": ("申", "酉"), "己": ("申", "酉"),
+           "乙": ("午", "未"), "庚": ("午", "未"),
+           "丙": ("辰", "巳"), "辛": ("辰", "巳"),
+           "丁": ("寅", "卯"), "壬": ("寅", "卯"),
+           "戊": ("子", "丑"), "癸": ("子", "丑")}
+
+TIANWU = {1: "巳", 2: "申", 3: "寅", 4: "亥", 5: "巳", 6: "申",
+          7: "寅", 8: "亥", 9: "巳", 10: "申", 11: "寅", 12: "亥"}
+TIANYUE = {1: "戌", 2: "巳", 3: "辰", 4: "寅", 5: "未", 6: "卯",
+           7: "亥", 8: "未", 9: "寅", 10: "午", 11: "戌", 12: "寅"}
+YINSHA = {1: "寅", 2: "子", 3: "戌", 4: "申", 5: "午", 6: "辰",
+          7: "寅", 8: "子", 9: "戌", 10: "申", 11: "午", 12: "辰"}
+JIESHEN = {1: "申", 2: "申", 3: "戌", 4: "戌", 5: "子", 6: "子",
+           7: "寅", 8: "寅", 9: "辰", 10: "辰", 11: "午", 12: "午"}
+
+
+def place_adjective_stars(year_stem: str, year_branch: str, chart_month: int,
+                          hour_idx: int, ming_idx: int, shen_idx: int,
+                          lucun_idx: int, direction: int,
+                          wenchang_idx: int, wenqu_idx: int,
+                          zuofu_idx: int, youbi_idx: int,
+                          lunar_day: int) -> dict[str, int]:
+    """乙级 + 丙级星。"""
     yb = b(year_branch)
     hongluan = wrap(b("卯") - yb)
-    return {
+    stars: dict[str, int] = {
+        # 乙级 (by month)
         "天刑": wrap(b("酉") + chart_month - 1),
         "天姚": wrap(b("丑") + chart_month - 1),
+        "天巫": b(TIANWU[chart_month]),
+        "天月": b(TIANYUE[chart_month]),
+        "阴煞": b(YINSHA[chart_month]),
+        "解神": b(JIESHEN[chart_month]),
+        # 乙级 (by year branch)
         "红鸾": hongluan,
         "天喜": wrap(hongluan + 6),
         "天哭": wrap(b("午") - yb),
         "天虚": wrap(b("午") + yb),
+        "龙池": wrap(b("辰") + yb),
+        "凤阁": wrap(b("戌") - yb),
+        "天空": wrap(b("丑") + yb),
+        "孤辰": b(GUCHEN_GUSHU[year_branch][0]),
+        "寡宿": b(GUCHEN_GUSHU[year_branch][1]),
+        "蜚廉": b(FEILIAN[year_branch]),
+        "破碎": b(POSUI[year_branch]),
+        "华盖": b(HUAGAI[year_branch]),
+        "咸池": b(XIANCHI[year_branch]),
+        # 乙级 (by year stem)
+        "天官": b(TIANGUAN[year_stem]),
+        "天福": b(TIANFU_STAR[year_stem]),
+        "天厨": b(TIANCHU[year_stem]),
+        # 截路空亡 (by year stem)
+        "截空1": b(JIEKONG[year_stem][0]),
+        "截空2": b(JIEKONG[year_stem][1]),
+        # 乙级 (by hour)
+        "台辅": wrap(b("午") + hour_idx),
+        "封诰": wrap(b("寅") + hour_idx),
+        # 乙级 (from ming/shen + year branch)
+        "天才": wrap(ming_idx + yb),
+        "天寿": wrap(shen_idx + yb),
+        # 丙级 fixed position
+        "天伤": wrap(ming_idx - 7),  # 交友宫
+        "天使": wrap(ming_idx - 5),  # 疾厄宫
     }
+    # 丙级 (by day, from star positions)
+    if lunar_day > 1:
+        stars["三台"] = wrap(zuofu_idx + lunar_day - 1)
+        stars["八座"] = wrap(youbi_idx - (lunar_day - 1))
+        stars["恩光"] = wrap(wenchang_idx + lunar_day - 2)
+        stars["天贵"] = wrap(wenqu_idx + lunar_day - 2)
+    else:
+        stars["三台"] = zuofu_idx
+        stars["八座"] = youbi_idx
+        stars["恩光"] = wrap(wenchang_idx - 1)
+        stars["天贵"] = wrap(wenqu_idx - 1)
+    return stars
+
+
+def place_changsheng(ju_number: int, direction: int) -> dict[str, int]:
+    """长生十二神：起点由五行局定，方向同大限。"""
+    start = b(CHANGSHENG_START[ju_number])
+    return {name: wrap(start + direction * i) for i, name in enumerate(CHANGSHENG_NAMES)}
+
+
+def place_boshi(lucun_idx: int, direction: int) -> dict[str, int]:
+    """博士十二神：从禄存起，方向同大限。"""
+    return {name: wrap(lucun_idx + direction * i) for i, name in enumerate(BOSHI_NAMES)}
 
 
 def sihua_for_stem(stem: str, star_index: dict[str, int], palace_name_by_branch: dict[int, str]) -> list[dict[str, Any]]:
@@ -397,13 +502,23 @@ def build_chart(info: BirthInfo) -> dict[str, Any]:
     ziwei_idx = ziwei_position(ju_number, cal["lunar_day"])
     major = place_major_stars(ziwei_idx)
     minor = place_minor_stars(year_stem, year_branch, chart_month, hour_idx)
-    adjective = place_adjective_stars(year_branch, chart_month)
-    star_index = {**major, **minor, **adjective}
+
+    direction = decadal_direction(year_stem, info.gender)
+    lucun_idx = minor["禄存"]
+
+    adjective = place_adjective_stars(
+        year_stem, year_branch, chart_month, hour_idx,
+        ming_idx, shen_idx, lucun_idx, direction,
+        minor["文昌"], minor["文曲"], minor["左辅"], minor["右弼"],
+        cal["lunar_day"],
+    )
+    changsheng = place_changsheng(ju_number, direction)
+    boshi = place_boshi(lucun_idx, direction)
+
+    star_index = {**major, **minor, **adjective, **changsheng, **boshi}
 
     year_sihua = sihua_for_stem(year_stem, star_index, palace_name_by_branch)
     sihua_by_star = {item["star"]: item["type"] for item in year_sihua}
-
-    direction = decadal_direction(year_stem, info.gender)
     decadal_by_branch = {}
     for step in range(12):
         idx = wrap(ming_idx + direction * step)
@@ -425,7 +540,11 @@ def build_chart(info: BirthInfo) -> dict[str, Any]:
             "minor_stars": [
                 {"name": s, "sihua": sihua_by_star.get(s)} for s in minor if minor[s] == idx
             ],
-            "adjective_stars": [s for s in adjective if adjective[s] == idx],
+            "adjective_stars": (
+                [s for s in adjective if adjective[s] == idx]
+                + [s for s in changsheng if changsheng[s] == idx]
+                + [s for s in boshi if boshi[s] == idx]
+            ),
             "decadal": decadal_by_branch[idx],
         })
 
