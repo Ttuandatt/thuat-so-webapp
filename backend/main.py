@@ -4,7 +4,7 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.routers import ziwei, qimen
+from routers import ziwei, qimen
 
 app = FastAPI(
     title="Numerologist API",

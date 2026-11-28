@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from typing import Any, Optional
 
-from backend.engines.qimen_engine import build_output
+from engines.qimen_engine import build_output
 
 router = APIRouter(prefix="/api/qimen", tags=["qimen"])
 

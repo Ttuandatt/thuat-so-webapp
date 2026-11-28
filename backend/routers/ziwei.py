@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from typing import Any, Optional
 
-from backend.engines.ziwei_engine import build_output
+from engines.ziwei_engine import build_output
 
 router = APIRouter(prefix="/api/ziwei", tags=["ziwei"])
 
