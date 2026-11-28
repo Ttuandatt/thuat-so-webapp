@@ -40,7 +40,7 @@ export default function ZiweiPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-6">
       <h1 className="text-2xl font-bold mb-4">
-        <span className="text-purple-600">紫微</span>斗數
+        <span className="text-purple-600">Tử Vi</span> Đẩu Số
       </h1>
 
       {/* Input Form */}
