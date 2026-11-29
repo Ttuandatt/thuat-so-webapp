@@ -131,6 +131,14 @@ function StarLine({ star, isMajor = false }: { star: Star; isMajor?: boolean }) 
   );
 }
 
+function SmallStar({ name }: { name: string }) {
+  return (
+    <div className="text-[9px] leading-tight" style={{ color: starColor(name) }}>
+      {STAR_VIET[name] || name}
+    </div>
+  );
+}
+
 function PalaceCell({ palace, isMing, isShen, isCurrentDecadal, liunianStars }: {
   palace: Palace; isMing: boolean; isShen: boolean; isCurrentDecadal: boolean;
   liunianStars?: string[];
@@ -141,7 +149,7 @@ function PalaceCell({ palace, isMing, isShen, isCurrentDecadal, liunianStars }: 
 
   return (
     <div
-      className="border p-1.5 flex flex-col min-h-[140px] md:min-h-[160px] relative overflow-hidden"
+      className="border flex flex-col min-h-[140px] md:min-h-[170px] relative overflow-hidden"
       style={{
         background: isMing ? "rgba(192,57,43,0.08)" : "var(--bg-cell)",
         borderColor: isCurrentDecadal ? "var(--accent-gold)" : "var(--border-color)",
@@ -149,7 +157,7 @@ function PalaceCell({ palace, isMing, isShen, isCurrentDecadal, liunianStars }: 
       }}
     >
       {/* Top row: branch + palace name + age */}
-      <div className="flex items-start justify-between mb-1">
+      <div className="flex items-start justify-between px-1 pt-1">
         <span className="text-[9px] font-mono" style={{ color: "var(--text-muted)" }}>
           {stemV[0]}.{branchV}
           {palace.nayin && (
@@ -167,48 +175,47 @@ function PalaceCell({ palace, isMing, isShen, isCurrentDecadal, liunianStars }: 
         </span>
       </div>
 
-      {/* Stars */}
-      <div className="flex-1 space-y-0.5">
-        {/* Major stars — each on its own line */}
-        {palace.major_stars.map((s) => (
-          <StarLine key={s.name} star={s} isMajor />
-        ))}
+      {/* 3-column body: minor | major | adjective */}
+      <div className="flex-1 grid grid-cols-[1fr_auto_1fr] gap-0 px-0.5 mt-0.5">
+        {/* LEFT: minor stars */}
+        <div className="flex flex-col items-start gap-0 overflow-hidden">
+          {palace.minor_stars.map((s) => (
+            <div key={s.name} className="text-[9px] leading-tight" style={{ color: starColor(s.name) }}>
+              {STAR_VIET[s.name] || s.name}
+              {s.sihua && (() => { const sh = sihuaShort(s.sihua!); return sh ? <span className="font-bold" style={{ color: sh.color }}> {sh.text}</span> : null; })()}
+            </div>
+          ))}
+        </div>
 
-        {/* Minor stars — wrap */}
-        {palace.minor_stars.length > 0 && (
-          <div className="flex flex-wrap gap-x-2 gap-y-0 mt-0.5">
-            {palace.minor_stars.map((s) => (
-              <StarLine key={s.name} star={s} />
-            ))}
-          </div>
-        )}
+        {/* CENTER: major stars */}
+        <div className="flex flex-col items-center gap-0 px-1">
+          {palace.major_stars.map((s) => (
+            <StarLine key={s.name} star={s} isMajor />
+          ))}
+        </div>
 
-        {/* Adjective stars */}
-        {palace.adjective_stars.length > 0 && (
-          <div className="flex flex-wrap gap-x-1.5 mt-0.5">
-            {palace.adjective_stars.map((s) => (
-              <span key={s} className="text-[9px]" style={{ color: starColor(s) }}>
-                {STAR_VIET[s] || s}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {/* Lưu niên stars */}
-        {liunianStars && liunianStars.length > 0 && (
-          <div className="flex flex-wrap gap-x-1.5 mt-0.5 pt-0.5" style={{ borderTop: "1px dashed var(--border-color)" }}>
-            {liunianStars.map((s) => (
-              <span key={s} className="text-[9px] italic" style={{ color: "var(--accent-gold)" }}>
-                L.{STAR_VIET[s] || s}
-              </span>
-            ))}
-          </div>
-        )}
+        {/* RIGHT: adjective stars */}
+        <div className="flex flex-col items-end gap-0 overflow-hidden">
+          {palace.adjective_stars.map((s) => (
+            <SmallStar key={s} name={s} />
+          ))}
+        </div>
       </div>
 
+      {/* Lưu niên stars */}
+      {liunianStars && liunianStars.length > 0 && (
+        <div className="flex flex-wrap gap-x-1.5 px-1 pt-0.5 mt-0.5" style={{ borderTop: "1px dashed var(--border-color)" }}>
+          {liunianStars.map((s) => (
+            <span key={s} className="text-[9px] italic" style={{ color: "var(--accent-gold)" }}>
+              L.{STAR_VIET[s] || s}
+            </span>
+          ))}
+        </div>
+      )}
+
       {/* Bottom: Đại Vận info */}
-      <div className="mt-auto pt-0.5 text-[8px] flex justify-between" style={{ color: "var(--text-muted)" }}>
-        <span>Th.{palace.decadal.start_age / 10 | 0 + 1}</span>
+      <div className="mt-auto pt-0.5 pb-0.5 px-1 text-[8px] flex justify-between" style={{ color: "var(--text-muted)" }}>
+        <span>Th.{Math.floor(palace.decadal.start_age / 10) + 1}</span>
         <span>ĐH {palace.decadal.start_age}–{palace.decadal.end_age}</span>
       </div>
 

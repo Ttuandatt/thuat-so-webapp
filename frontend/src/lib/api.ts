@@ -37,6 +37,19 @@ export async function fetchZiweiChart(req: ZiweiRequest) {
   return res.json();
 }
 
+export async function fetchZiweiInterpret(req: ZiweiRequest) {
+  const res = await fetch(`${API_BASE}/api/ziwei/interpret`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(req),
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.detail || "Lỗi luận giải");
+  }
+  return res.json();
+}
+
 export async function fetchQimenChart(req: QimenRequest) {
   const res = await fetch(`${API_BASE}/api/qimen/chart`, {
     method: "POST",

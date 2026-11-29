@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { fetchZiweiChart } from "@/lib/api";
+import { fetchZiweiChart, fetchZiweiInterpret } from "@/lib/api";
 import ZiweiChart from "@/components/ZiweiChart";
+import ZiweiInterpretation from "@/components/ZiweiInterpretation";
 
 function parseParams() {
   if (typeof window === "undefined") return null;
@@ -32,6 +33,8 @@ export default function ZiweiPage() {
   const [error, setError] = useState("");
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [chartData, setChartData] = useState<any>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [interpretData, setInterpretData] = useState<any>(null);
 
   // Auto-submit if URL has params
   useEffect(() => {
@@ -47,9 +50,13 @@ export default function ZiweiPage() {
     setLoading(true);
     setError("");
     try {
-      const data = await fetchZiweiChart(f);
+      const [data, interp] = await Promise.all([
+        fetchZiweiChart(f),
+        fetchZiweiInterpret(f),
+      ]);
       if (f.name) data._name = f.name;
       setChartData(data);
+      setInterpretData(interp);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Lỗi không xác định");
     } finally {
@@ -193,6 +200,7 @@ export default function ZiweiPage() {
       </form>
 
       {chartData && <ZiweiChart data={chartData} />}
+      {interpretData && <ZiweiInterpretation data={interpretData} />}
     </div>
   );
 }
